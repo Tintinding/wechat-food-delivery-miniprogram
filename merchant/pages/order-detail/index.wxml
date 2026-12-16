@@ -1,0 +1,211 @@
+<view class="page detail-page">
+  <block wx:if="{{loaded && vm}}">
+    <!-- 状态卡 -->
+    <view class="status-card tone-{{vm.mainTag.tone}}">
+      <view class="status-head">
+        <view class="status-main">
+          <view class="status-tags">
+            <text class="tag tag-{{vm.mainTag.tone}}">{{vm.mainTag.text}}</text>
+            <text wx:for="{{vm.subTags}}" wx:for-item="tg" wx:key="text" class="tag tag-{{tg.tone}}">{{tg.text}}</text>
+          </view>
+          <view class="status-desc">{{vm.statusDesc}}</view>
+          <view wx:if="{{vm.waitBadge}}" class="wait-chip {{vm.waitBadge.tone}}">{{vm.waitBadge.text}}</view>
+        </view>
+        <view class="status-emoji">{{vm.statusEmoji}}</view>
+      </view>
+    </view>
+
+    <!-- 取消申请待审核 -->
+    <view wx:if="{{vm.cancelRequest}}" class="req-card">
+      <view class="req-head">
+        <text class="card-title">顾客申请取消</text>
+        <text class="tag tag-red">待处理</text>
+      </view>
+      <view class="req-line"><text class="req-k">取消原因</text><text class="req-v">{{vm.cancelRequest.reason}}</text></view>
+      <view wx:if="{{vm.cancelRequest.note}}" class="req-line"><text class="req-k">补充说明</text><text class="req-v">{{vm.cancelRequest.note}}</text></view>
+      <view class="req-line"><text class="req-k">申请时间</text><text class="req-v">{{vm.cancelRequest.timeText}}</text></view>
+      <view class="req-tip">同意后订单取消并全额退款（骑手未取餐时同步取消呼叫）；拒绝后订单继续按原状态处理，底部仅保留审核操作。</view>
+    </view>
+
+    <!-- 已拒绝顾客取消申请提示 -->
+    <view wx:if="{{vm.cancelRejected}}" class="amber-tip">已拒绝顾客的取消申请（原因：{{vm.cancelRejected.reason}}，{{vm.cancelRejected.timeText}}）</view>
+
+    <!-- 退款申请 / 结果 -->
+    <view wx:if="{{vm.refundView}}" class="req-card {{vm.refundView.status === 'rejected' ? 'muted' : ''}}">
+      <view class="req-head">
+        <text class="card-title">{{vm.refundView.title}}</text>
+        <text class="tag {{vm.refundView.status === 'pending' ? 'tag-red' : (vm.refundView.status === 'approved' ? 'tag-green' : 'tag-gray')}}">{{vm.refundView.status === 'pending' ? '待处理' : (vm.refundView.status === 'approved' ? '已退款' : '已拒绝')}}</text>
+      </view>
+      <view class="req-line"><text class="req-k">退款原因</text><text class="req-v">{{vm.refundView.reason}}</text></view>
+      <view wx:if="{{vm.refundView.note}}" class="req-line"><text class="req-k">补充说明</text><text class="req-v">{{vm.refundView.note}}</text></view>
+      <view class="req-line"><text class="req-k">申请退款</text><text class="req-v strong">{{vm.refundView.amountText}}</text></view>
+      <view class="req-line"><text class="req-k">{{vm.refundView.status === 'pending' ? '申请时间' : '处理时间'}}</text><text class="req-v">{{vm.refundView.timeText}}</text></view>
+      <view wx:if="{{vm.refundView.rejectReason}}" class="req-line"><text class="req-k">商家说明</text><text class="req-v">{{vm.refundView.rejectReason}}</text></view>
+      <view wx:if="{{vm.refundView.status === 'pending'}}" class="req-tip">同意后原路退回实付金额，订单从「已完成」移入「已取消·已退款」；拒绝后顾客可重新申请。</view>
+      <view wx:if="{{vm.refundView.status === 'approved'}}" class="req-tip success">已同意退款，款项原路退回（演示环境直接标记已退款）。</view>
+      <view wx:if="{{vm.refundView.status === 'rejected'}}" class="req-tip warn">已拒绝退款申请，订单仍保留在「已完成」；顾客可重新申请。</view>
+    </view>
+
+    <!-- 取消与退款（已取消订单） -->
+    <view wx:if="{{vm.cancelView}}" class="card section-gap">
+      <view class="card-title">取消与退款</view>
+      <view class="info-row"><text class="info-k">取消方</text><text class="info-v">{{vm.cancelView.byText}}</text></view>
+      <view class="info-row"><text class="info-k">取消原因</text><text class="info-v">{{vm.cancelView.reason}}</text></view>
+      <view class="info-row"><text class="info-k">退款</text><text class="info-v">{{vm.cancelView.refundText}}</text></view>
+      <view wx:if="{{vm.cancelView.riderText}}" class="info-row"><text class="info-k">同步操作</text><text class="info-v">{{vm.cancelView.riderText}}</text></view>
+      <view class="info-row"><text class="info-k">取消时间</text><text class="info-v">{{vm.cancelView.timeText}}</text></view>
+    </view>
+
+    <!-- 顾客信息（右上角统一「联系顾客」按钮） -->
+    <view class="card section-gap">
+      <view class="cust-head">
+        <text class="card-title">顾客信息</text>
+        <view class="contact-btn" bindtap="onCallCustomer">📞 联系顾客</view>
+      </view>
+      <view class="info-row"><text class="info-k">顾客</text><text class="info-v">{{vm.customer.name}}</text></view>
+      <view class="info-row"><text class="info-k">手机号</text><text class="info-v">{{vm.customer.phoneText}}</text></view>
+      <view class="info-row"><text class="info-k">配送地址</text><text class="info-v">{{vm.customer.addressLine}}<text wx:if="{{vm.customer.distText}}"> · {{vm.customer.distText}}</text></text></view>
+      <view class="info-row"><text class="info-k">订单编号</text><text class="info-v">{{vm.no}} · {{vm.customer.createdAtText}}</text></view>
+    </view>
+
+    <!-- 配送信息 -->
+    <view wx:if="{{vm.showDelivery}}" class="card section-gap">
+      <view class="card-title">配送信息</view>
+      <view class="info-row"><text class="info-k">配送方式</text><text class="info-v">达达（京东秒送）· 商家呼叫</text></view>
+      <view wx:if="{{vm.delivery.dadaNo}}" class="info-row"><text class="info-k">达达单号</text><text class="info-v">{{vm.delivery.dadaNo}}</text></view>
+      <view class="info-row"><text class="info-k">骑手状态</text><text class="info-v strong">{{vm.delivery.riderStatusText}}</text></view>
+      <view class="info-row rider-row">
+        <text class="info-k">骑手</text>
+        <view wx:if="{{vm.delivery.riderAssigned && vm.delivery.rider}}" class="info-v rider-info">
+          <text class="rider-name">{{vm.delivery.rider.name}} {{vm.delivery.rider.phone}}</text>
+          <view class="rider-contact" catchtap="onCallRider">📞 联系骑手</view>
+        </view>
+        <text wx:else class="info-v muted-v">待骑手接单后显示</text>
+      </view>
+      <view wx:if="{{vm.amountRows.tipText}}" class="info-row">
+        <text class="info-k">追加配送费</text>
+        <text class="info-v">已追加 {{vm.amountRows.tipText}}（商家承担，不进顾客实付）<text wx:if="{{vm.delivery.tipLog.length}}">；记录：{{vm.delivery.tipLog[0].text}}</text></text>
+      </view>
+    </view>
+
+    <!-- 商品与金额 -->
+    <view class="card section-gap">
+      <view class="card-title">商品明细</view>
+      <view wx:for="{{vm.items}}" wx:key="key" class="item-row">
+        <image class="item-thumb" src="{{item.image}}" mode="aspectFit" />
+        <view class="item-info">
+          <view class="item-name">{{item.name}}</view>
+          <view wx:if="{{item.specText}}" class="item-spec">{{item.specText}}</view>
+        </view>
+        <view class="item-right">
+          <view class="item-amount">¥{{item.lineTotalText}}</view>
+          <view class="item-qty">×{{item.qty}}</view>
+        </view>
+      </view>
+      <view class="fee-line"><text class="fee-k">商品金额</text><text class="fee-v">{{vm.amountRows.goodsText}}</text></view>
+      <view class="fee-line"><text class="fee-k">打包费</text><text class="fee-v">{{vm.amountRows.packText}}</text></view>
+      <view class="fee-line">
+        <view class="fee-main">
+          <view class="fee-k">配送费</view>
+          <view class="fee-sub">基础 {{vm.amountRows.baseText}}<text wx:if="{{vm.amountRows.ruleText}}"> + 浮动加价 {{vm.amountRows.ruleText}}</text><text wx:if="{{vm.amountRows.heavyText}}"> + 其中大单加价 {{vm.amountRows.heavyText}}</text></view>
+        </view>
+        <text class="fee-v">{{vm.amountRows.deliveryText}}</text>
+      </view>
+      <view wx:if="{{vm.amountRows.tipText}}" class="fee-line"><text class="fee-k">追加配送费（商家承担，已从达达账户扣，演示）</text><text class="fee-v">{{vm.amountRows.tipText}}</text></view>
+      <view class="fee-total">
+        <text class="fee-total-label">顾客实付</text>
+        <text class="fee-total-v">{{vm.amountRows.totalText}}</text>
+      </view>
+      <view wx:if="{{vm.remark}}" class="remark-box">📝 顾客备注：{{vm.remark}}</view>
+    </view>
+
+    <!-- 演示操作 -->
+    <view wx:if="{{vm.demoButtons.length}}" class="demo-strip">
+      <view class="demo-strip-title">演示操作 · 模拟骑手</view>
+      <view class="demo-strip-hint">正式环境由达达回调驱动骑手状态；本地模式用按钮模拟接单、到店、取餐、送达。</view>
+      <view class="demo-btns">
+        <view wx:for="{{vm.demoButtons}}" wx:key="key" class="demo-btn" data-key="{{item.key}}" bindtap="onDemoAction">{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 时间线 -->
+    <view class="card section-gap">
+      <view class="card-title">状态时间线</view>
+      <view wx:for="{{vm.timeline}}" wx:key="label" class="tl-row {{item.done ? 'done' : ''}} {{item.danger ? 'danger' : ''}}">
+        <view class="tl-dot"></view>
+        <text class="tl-label">{{item.label}}</text>
+        <text class="tl-value">{{item.value}}</text>
+      </view>
+    </view>
+
+    <view class="detail-space"></view>
+
+    <!-- 底部操作栏 -->
+    <view wx:if="{{vm.footerButtons.length}}" class="detail-footer">
+      <view
+        wx:for="{{vm.footerButtons}}"
+        wx:key="key"
+        class="footer-btn {{item.type === 'primary' ? 'primary' : 'ghost'}} {{vm.footerButtons.length === 1 ? 'only' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onFooterAction"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{loaded}}">
+    <view class="empty-card">
+      <view class="empty-ico">🔍</view>
+      <view class="empty-title">订单不存在</view>
+      <view class="empty-desc">该订单可能已失效或不在当前设备上（本地演示模式数据保存在本机）。</view>
+      <view class="btn btn-soft btn-sm empty-back" bindtap="goBack">返回上一页</view>
+    </view>
+  </block>
+
+  <!-- 拒单 / 取消订单 / 追加配送费弹层 -->
+  <view wx:if="{{sheet}}" class="overlay" bindtap="onCloseSheet" catchtouchmove="noop">
+    <view class="backdrop"></view>
+    <scroll-view scroll-y class="sheet" catchtap="noop" enhanced show-scrollbar="{{false}}">
+      <view class="sheet-head">
+        <view class="sheet-title">{{sheet.title}}</view>
+        <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+      </view>
+
+      <block wx:if="{{sheet.mode === 'reject-order' || sheet.mode === 'cancel-order'}}">
+        <view class="sheet-label">请选择原因{{sheet.mode === 'cancel-order' ? '（取消后全额退款并同步取消骑手呼叫）' : ''}}</view>
+        <view class="chips">
+          <view
+            wx:for="{{sheet.reasons}}"
+            wx:key="*this"
+            class="chip {{sheet.reason === item ? 'on' : ''}}"
+            data-value="{{item}}"
+            bindtap="onSheetReasonTap"
+          >
+            {{item}}
+          </view>
+        </view>
+        <view class="sheet-hint">取消责任会记录在订单中（cancelInfo），演示环境直接标记全额退款；顾客端可看到取消方与原因。</view>
+      </block>
+
+      <block wx:elif="{{sheet.mode === 'tip'}}">
+        <view class="tip-info">当前已追加 {{sheet.currentTipText}}，本单还可追加 {{sheet.remainingText}}（商家自愿承担，从达达账户扣、不可退；不计入顾客实付与 2 元差价上限）</view>
+        <view class="chips tip-chips">
+          <view
+            wx:for="{{sheet.tipOptions}}"
+            wx:key="cents"
+            class="chip {{sheet.selectedCents === item.cents ? 'on' : ''}}"
+            data-cents="{{item.cents}}"
+            bindtap="onSheetTipTap"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </block>
+
+      <view class="btn btn-primary sheet-submit" bindtap="onSheetSubmit">{{sheet.submitLabel}}</view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{toastText}}" class="toast">{{toastText}}</view>
+</view>

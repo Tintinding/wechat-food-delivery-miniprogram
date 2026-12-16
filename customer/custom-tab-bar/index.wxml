@@ -1,0 +1,19 @@
+<view class="tabbar {{hidden ? 'tabbar-hidden' : ''}}">
+  <view class="tabbar-inner">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="pagePath"
+      class="tb-item {{selected === index ? 'on' : ''}}"
+      hover-class="tb-hover"
+      hover-stay-time="80"
+      data-idx="{{index}}"
+      bindtap="onTabTap"
+    >
+      <view class="tb-ico-wrap">
+        <image class="tb-ico" src="{{selected === index ? item.activeIcon : item.icon}}" mode="aspectFit" />
+        <view wx:if="{{item.badge}}" class="tb-badge">{{item.badge}}</view>
+      </view>
+      <view class="tb-text">{{item.text}}</view>
+    </view>
+  </view>
+</view>

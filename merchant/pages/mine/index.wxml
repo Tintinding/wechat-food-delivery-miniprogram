@@ -1,0 +1,50 @@
+<view class="page mine-page page-tab">
+  <!-- 门店信息卡 -->
+  <view class="shop-hero">
+    <view class="hero-top">
+      <view class="hero-logo">🍜</view>
+      <view class="hero-main">
+        <view class="hero-name">{{shop.name}}</view>
+        <view class="hero-sub">店主：{{shop.owner}} · {{shop.openText}}</view>
+      </view>
+    </view>
+    <view class="hero-line">🕙 {{shop.hours}}</view>
+    <view class="hero-line">📍 {{shop.address}}</view>
+    <view class="hero-line">📞 {{shop.phone}}</view>
+  </view>
+
+  <!-- 入口 -->
+  <view class="cell-card">
+    <!-- 订单管理（含售后处理与订单归档，合并为单一入口） -->
+    <view class="cell" bindtap="onOrderManageTap">
+      <view class="cell-ico">📦</view>
+      <view class="cell-main">
+        <view class="cell-label">订单管理<text wx:if="{{afterSale.pendingTotal}}" class="cell-badge">{{afterSale.pendingTotal}}</text></view>
+        <view class="cell-sub">售后待处理 {{afterSale.pendingTotal}} · 已完成 {{counts.done}} · 已取消/已退款 {{counts.closed}}（进行中 {{counts.active}} 在接单台处理）</view>
+      </view>
+      <view class="cell-arrow">›</view>
+    </view>
+    <view class="cell" bindtap="onProviderTap">
+      <view class="cell-ico">🛵</view>
+      <view class="cell-main">
+        <view class="cell-label">配送账号</view>
+        <view class="cell-sub">达达（京东秒送）· 渠道型 · M3 绑定</view>
+      </view>
+      <view class="cell-arrow">›</view>
+    </view>
+    <view class="cell" bindtap="onAboutTap">
+      <view class="cell-ico">ℹ️</view>
+      <view class="cell-main">
+        <view class="cell-label">关于本演示</view>
+        <view class="cell-sub">v{{version}} · 本地演示模式</view>
+      </view>
+      <view class="cell-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="mode-note">
+    单店版说明：不设账号密码登录 / 切换账号 / 退出登录；正式环境用微信静默登录（openid）+ 店主白名单校验，未绑定给提示。当前为测试号本地演示模式，订单与顾客端暂不互通。
+  </view>
+
+  <view class="reset-link" bindtap="onResetTap">重置演示数据</view>
+</view>

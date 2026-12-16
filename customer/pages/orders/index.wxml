@@ -1,0 +1,82 @@
+<view class="page orders page-tab">
+  <!-- 三个状态标签吸顶固定，仅下方订单列表滚动 -->
+  <view class="tabs-wrap">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{orderTab === item.key ? 'on' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onTabTap"
+      >
+        <text>{{item.label}}</text>
+        <text class="tab-count">{{item.count}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未登录 -->
+  <block wx:if="{{!loggedIn}}">
+    <view class="empty-card">
+      <view class="empty-ico">🔐</view>
+      <view class="empty-title">登录后查看订单</view>
+      <view class="empty-desc">登录后可查看订单进度、申请取消或退款。当前为演示登录，点击即可登录。</view>
+      <view class="empty-btn btn btn-primary" bindtap="onLoginTap">微信一键登录（演示）</view>
+    </view>
+  </block>
+
+  <block wx:elif="{{orders.length}}">
+    <view
+      wx:for="{{orders}}"
+      wx:key="id"
+      class="order-card {{item.isCancelRequest ? 'warn' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="oc-top">
+        <text class="oc-no">{{item.no}}</text>
+        <text class="oc-time">{{item.timeText}}</text>
+        <view class="oc-tags">
+          <text class="tag tag-{{item.mainTag.tone}}">{{item.mainTag.text}}</text>
+          <text wx:for="{{item.subTags}}" wx:for-item="tg" wx:key="text" class="tag tag-{{tg.tone}}">{{tg.text}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{item.cancelReason}}" class="oc-reason">
+        <text class="oc-reason-tag">{{item.cancelByText}}</text>
+        <text class="oc-reason-text">{{item.cancelReason}}</text>
+      </view>
+
+      <view class="oc-body">
+        <image class="oc-thumb" src="{{item.thumb}}" mode="aspectFit" />
+        <view class="oc-items">
+          <view wx:for="{{item.items}}" wx:for-item="it" wx:key="key" class="oc-item">
+            <text class="oc-item-name">{{it.name}}<text wx:if="{{it.specText}}" class="oc-item-spec">（{{it.specText}}）</text></text>
+            <text class="oc-item-qty">×{{it.qty}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="oc-foot">
+        <text class="oc-count">{{item.countText}}</text>
+        <text class="oc-total">实付 <text class="oc-total-v">{{item.totalText}}</text></text>
+      </view>
+      <view class="oc-actions">
+        <view class="oc-btn" data-id="{{item.id}}" catchtap="goDetail">查看详情</view>
+        <view wx:if="{{item.canReorder}}" class="oc-btn oc-btn-primary" data-id="{{item.id}}" catchtap="onReorder">再来一单</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空态 -->
+  <block wx:else>
+    <view class="empty-card">
+      <view class="empty-ico">🧾</view>
+      <view class="empty-title">{{emptyText}}</view>
+      <view class="empty-desc">去点一份柳州螺蛳粉吧，下单后可以在这里查看订单进度。</view>
+      <view class="empty-btn btn btn-primary" bindtap="goMenu">去点餐</view>
+    </view>
+  </block>
+
+  <view class="foot-note">演示说明：本机订单与商家版不互通；订单详情内提供「演示按钮」可模拟商家接单 / 审核与骑手推进。</view>
+</view>

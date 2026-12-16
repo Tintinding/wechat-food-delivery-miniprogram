@@ -1,0 +1,53 @@
+{
+  "pages": [
+    "pages/orders/index",
+    "pages/dish/index",
+    "pages/shop/index",
+    "pages/mine/index",
+    "pages/order-manage/index",
+    "pages/order-detail/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "接单台",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F4EF",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8A8F98",
+    "selectedColor": "#F4562A",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/orders/index",
+        "text": "接单台",
+        "iconPath": "assets/tab/tab-orders.png",
+        "selectedIconPath": "assets/tab/tab-orders-on.png"
+      },
+      {
+        "pagePath": "pages/dish/index",
+        "text": "菜品",
+        "iconPath": "assets/tab/tab-dish.png",
+        "selectedIconPath": "assets/tab/tab-dish-on.png"
+      },
+      {
+        "pagePath": "pages/shop/index",
+        "text": "门店",
+        "iconPath": "assets/tab/tab-store.png",
+        "selectedIconPath": "assets/tab/tab-store-on.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "assets/tab/tab-mine.png",
+        "selectedIconPath": "assets/tab/tab-mine-on.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

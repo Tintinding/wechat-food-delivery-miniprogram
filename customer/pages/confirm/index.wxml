@@ -1,0 +1,134 @@
+<view class="page confirm-page">
+  <!-- 空购物车 -->
+  <block wx:if="{{cartEmpty}}">
+    <view class="empty-card">
+      <view class="empty-ico">🛒</view>
+      <view class="empty-title">购物车是空的</view>
+      <view class="empty-desc">先去点一份螺蛳粉吧，选好商品后再来结算。</view>
+      <view class="empty-btn btn btn-primary" bindtap="goMenu">去点餐</view>
+    </view>
+  </block>
+
+  <block wx:elif="{{summary}}">
+    <!-- 配送地址 -->
+    <view class="card addr-card" bindtap="onChooseAddress">
+      <view class="addr-pin">📍</view>
+      <view class="addr-main" wx:if="{{address}}">
+        <view class="addr-name-row">
+          <text class="addr-name">{{address.name}}</text>
+          <text class="addr-phone">{{address.phoneText}}</text>
+          <text class="tag {{address.outOfRange ? 'tag-red' : 'tag-gray'}}">{{address.distText}}</text>
+        </view>
+        <view class="addr-detail">{{address.area}} · {{address.detail}}</view>
+      </view>
+      <view class="addr-main" wx:else>
+        <view class="addr-name">请选择收货地址</view>
+        <view class="addr-detail">点击选择或新增收货地址</view>
+      </view>
+      <view class="addr-arrow">›</view>
+    </view>
+    <view wx:if="{{summary.hintText}}" class="warn-line">{{summary.hintText}}</view>
+
+    <!-- 商品明细 -->
+    <view class="card block-card">
+      <view class="block-head">
+        <text class="block-title">商品明细</text>
+        <text class="block-sub">共 {{summary.portions}} 份</text>
+      </view>
+      <view wx:for="{{items}}" wx:key="key" class="item-row">
+        <view class="item-tile" style="background: {{item.bg}}">
+          <image class="item-img" src="{{item.image}}" mode="aspectFit" />
+        </view>
+        <view class="item-info">
+          <view class="item-name">{{item.name}}</view>
+          <view wx:if="{{item.specText}}" class="item-spec">{{item.specText}}</view>
+        </view>
+        <view class="item-right">
+          <view class="item-amount">¥{{item.lineTotalText}}</view>
+          <view class="item-qty">×{{item.qty}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 备注 -->
+    <view class="card block-card">
+      <view class="block-head">
+        <text class="block-title">订单备注</text>
+        <text class="block-sub">选填，最多 100 字</text>
+      </view>
+      <textarea
+        class="note-input"
+        value="{{remark}}"
+        placeholder="口味、忌口、放门口等要求"
+        maxlength="100"
+        bindinput="onRemarkInput"
+      ></textarea>
+    </view>
+
+    <!-- 金额明细 -->
+    <view class="card block-card">
+      <view class="block-head">
+        <text class="block-title">金额明细</text>
+      </view>
+      <view class="fee-line">
+        <text class="fee-k">商品金额</text>
+        <text class="fee-v">{{summary.goodsText}}</text>
+      </view>
+      <view class="fee-line">
+        <text class="fee-k">打包费</text>
+        <text class="fee-v">{{summary.packText}}</text>
+      </view>
+      <view class="fee-line">
+        <view class="fee-main">
+          <view class="fee-k">配送费</view>
+          <view class="fee-sub">{{summary.deliveryNote}}</view>
+          <view wx:if="{{summary.ruleSurchargeCents}}" class="fee-sub">其中浮动加价 {{summary.ruleSurchargeText}}（已按最高一条规则计算，不叠加）</view>
+          <view wx:if="{{summary.heavyAddCents}}" class="fee-sub">其中大单加价 {{summary.heavyAddText}}（按订单总份数分档）</view>
+          <view wx:if="{{summary.suggestSplit}}" class="fee-warn">⚠ 份数较多，建议分单或联系商家</view>
+        </view>
+        <text class="fee-v">{{summary.deliveryFeeText}}</text>
+      </view>
+      <view class="fee-total">
+        <text class="fee-total-label">合计</text>
+        <text class="fee-total-v">{{summary.totalText}}</text>
+      </view>
+    </view>
+
+    <view class="confirm-note">提交后即进入商家接单；当前为演示环境，使用「模拟支付」，不会产生真实扣款。</view>
+    <view class="confirm-space"></view>
+
+    <!-- 底部提交栏 -->
+    <view class="confirm-footer">
+      <view class="footer-total">
+        <view class="footer-total-lbl">实付</view>
+        <view class="footer-total-v">{{summary.totalText}}</view>
+      </view>
+      <view class="footer-submit {{summary.disabled ? 'disabled' : ''}}" bindtap="onSubmit">提交订单</view>
+    </view>
+  </block>
+
+  <!-- 支付弹层（模拟支付） -->
+  <view wx:if="{{paySheet}}" class="overlay" bindtap="onClosePay" catchtouchmove="noop">
+    <view class="backdrop"></view>
+    <scroll-view scroll-y class="sheet" catchtap="noop" enhanced show-scrollbar="{{false}}">
+      <view class="sheet-head">
+        <view class="sheet-title">确认支付</view>
+        <view class="sheet-close" catchtap="onClosePay">✕</view>
+      </view>
+      <view class="pay-amount">
+        <view class="pay-amount-lbl">实付金额</view>
+        <view class="pay-amount-num">{{paySheet.amountText}}</view>
+      </view>
+      <view class="pay-line">
+        <text class="pay-line-k">支付方式</text>
+        <view class="pay-line-v"><text class="wx-dot">微</text><text>微信支付（演示 · 模拟支付）</text></view>
+      </view>
+      <view class="pay-note">当前未接入微信支付商户号，点击「确认支付」将直接把订单置为已支付并进入待接单，不产生真实扣款。</view>
+      <view class="sheet-submit btn btn-primary {{paySheet.paying ? 'disabled' : ''}}" bindtap="onPayConfirm">
+        {{paySheet.paying ? '支付中…' : '确认支付 ' + paySheet.amountText}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{toastText}}" class="toast">{{toastText}}</view>
+</view>

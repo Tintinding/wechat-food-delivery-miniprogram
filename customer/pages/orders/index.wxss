@@ -1,0 +1,220 @@
+.orders {
+  padding: 0 24rpx 60rpx;
+}
+
+/* 状态标签吸顶：整条标签栏随页面滚动固定在顶部，滚动内容从下方穿过被背景遮住 */
+.tabs-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 -24rpx;
+  padding: 12rpx 24rpx 16rpx;
+  background: var(--bg);
+}
+
+.tabs {
+  display: flex;
+  gap: 10rpx;
+  padding: 8rpx;
+  background: #ffffff;
+  border-radius: 999rpx;
+  box-shadow: 0 4rpx 20rpx rgba(30, 25, 20, 0.035);
+}
+
+.tab {
+  flex: 1;
+  height: 64rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  font-size: 24rpx;
+  color: #7c8188;
+  white-space: nowrap;
+}
+
+.tab.on {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-weight: 700;
+}
+
+.tab-count {
+  font-size: 20rpx;
+  opacity: 0.7;
+}
+
+.order-card {
+  margin-top: 20rpx;
+  padding: 26rpx 26rpx 22rpx;
+  background: #ffffff;
+  border-radius: 32rpx;
+  box-shadow: 0 4rpx 20rpx rgba(30, 25, 20, 0.035);
+  border: 2rpx solid transparent;
+}
+
+.order-card.warn {
+  border-color: #F6D3CE;
+  background: #FFFBF9;
+}
+
+.oc-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx 14rpx;
+}
+
+.oc-no {
+  font-size: 27rpx;
+  font-weight: 750;
+}
+
+.oc-time {
+  font-size: 22rpx;
+  color: #a3a7ad;
+}
+
+.oc-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-left: auto;
+}
+
+.oc-reason {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 14rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 16rpx;
+  background: var(--red-soft);
+  font-size: 23rpx;
+  color: var(--red);
+  line-height: 1.45;
+}
+
+.oc-reason-tag {
+  flex: none;
+  font-weight: 700;
+}
+
+.oc-reason-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oc-body {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin-top: 18rpx;
+}
+
+.oc-thumb {
+  flex: none;
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 24rpx;
+  background: #FFF4EA;
+}
+
+.oc-items {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.oc-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+  font-size: 25rpx;
+}
+
+.oc-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #3c4046;
+}
+
+.oc-item-spec {
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.oc-item-qty {
+  flex: none;
+  color: var(--muted);
+  font-size: 23rpx;
+}
+
+.oc-foot {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.oc-count {
+  flex: 1;
+  font-size: 23rpx;
+  color: var(--muted);
+}
+
+.oc-total {
+  font-size: 24rpx;
+  color: var(--soft);
+}
+
+.oc-total-v {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.oc-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14rpx;
+  margin-top: 16rpx;
+}
+
+.oc-btn {
+  min-width: 148rpx;
+  padding: 13rpx 30rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #E7E2DA;
+  background: #ffffff;
+  color: #5a5f66;
+  font-size: 24rpx;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.oc-btn-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #FF7040, #EF4819);
+  color: #ffffff;
+  font-weight: 750;
+  box-shadow: 0 8rpx 18rpx rgba(240, 74, 29, 0.22);
+}
+
+.oc-btn:active {
+  opacity: 0.82;
+}

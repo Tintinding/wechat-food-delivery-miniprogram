@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Local/private archives
+.old/
+.agent/
+.workbuddy/
+
+# WeChat DevTools per-developer config
+project.private.config.json
+customer/project.private.config.json
+merchant/project.private.config.json
+
+# Generated copies inside cloud functions (run `npm run sync:cloud`)
+cloudfunctions/*/lib/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

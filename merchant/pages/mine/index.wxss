@@ -1,0 +1,132 @@
+.shop-hero {
+  padding: 32rpx;
+  border-radius: 36rpx;
+  color: #ffffff;
+  background: linear-gradient(135deg, #FF8B4D 0%, #F45A2C 55%, #E43E16 100%);
+  box-shadow: 0 24rpx 48rpx rgba(228, 62, 22, 0.22);
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.hero-logo {
+  flex: none;
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46rpx;
+}
+
+.hero-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-name {
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.hero-sub {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  opacity: 0.92;
+}
+
+.hero-line {
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  opacity: 0.95;
+  line-height: 1.5;
+}
+
+.cell-card {
+  margin-top: 24rpx;
+  padding: 8rpx 28rpx;
+  background: #ffffff;
+  border-radius: 32rpx;
+  box-shadow: 0 4rpx 20rpx rgba(30, 25, 20, 0.035);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.cell:last-child {
+  border-bottom: none;
+}
+
+.cell-ico {
+  flex: none;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 22rpx;
+  background: var(--brand-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+}
+
+.cell-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cell-label {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 29rpx;
+  font-weight: 700;
+}
+
+.cell-badge {
+  min-width: 34rpx;
+  height: 34rpx;
+  padding: 0 10rpx;
+  border-radius: 999rpx;
+  background: var(--red);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell-sub {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.cell-arrow {
+  flex: none;
+  font-size: 36rpx;
+  color: #b3b7bd;
+  line-height: 1;
+}
+
+.reset-link {
+  margin-top: 36rpx;
+  text-align: center;
+  font-size: 23rpx;
+  color: #a3a7ad;
+  text-decoration: underline;
+  padding: 12rpx;
+}

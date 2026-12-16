@@ -1,0 +1,30 @@
+{
+  "name": "wechat-food-delivery-miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WeChat Mini Program template for single-store food delivery: customer app, merchant app, shared domain core, and cloud functions.",
+  "license": "MIT",
+  "keywords": [
+    "wechat",
+    "miniprogram",
+    "food-delivery",
+    "takeout",
+    "cloud-development",
+    "wechat-cloud"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tintinding/wechat-food-delivery-miniprogram.git"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-shared.js",
+    "gen:dishes": "node scripts/gen-dishes.js",
+    "check": "node scripts/check-project.js && node scripts/check-cloud.js",
+    "pretest": "node scripts/sync-shared.js && node scripts/sync-cloud.js && node scripts/gen-dishes.js",
+    "test": "node --test tests/money.test.js tests/pricing.test.js tests/cart.test.js tests/order-rules.test.js tests/spec.test.js tests/order-service.test.js tests/order-display.test.js tests/delivery.test.js tests/seed.test.js tests/project.test.js tests/customer-home.test.js tests/customer-checkout.test.js tests/merchant-pages.test.js tests/merchant-orders.test.js tests/merchant-flows.test.js tests/merchant-dish.test.js tests/merchant-shop.test.js tests/cloud-services.test.js tests/cloudfunctions.test.js tests/tab-bar.test.js tests/ui-fixes.test.js",
+    "sync:cloud": "node scripts/sync-cloud.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,236 @@
+<view class="page home page-tab">
+  <!-- 门店头图区 -->
+  <view class="hero">
+    <view class="hero-top">
+      <view class="hero-logo">🍜</view>
+      <view class="hero-main">
+        <view class="hero-name">{{shop.name}}</view>
+        <view class="hero-meta">
+          <text>⭐ {{shop.rating}} 分</text>
+          <text>{{shop.monthlySales}}</text>
+          <text>{{shop.etaText}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="hero-bottom">📍 {{shop.address}}</view>
+  </view>
+
+  <!-- 公告 -->
+  <view class="notice">
+    <text class="notice-ico">📣</text>
+    <text class="notice-text">{{shop.notice}}</text>
+  </view>
+
+  <!-- 配送信息条（当前收货地址 + 预计配送费） -->
+  <view class="service" bindtap="onServiceTap">
+    <view class="svc-pin">📍</view>
+    <view class="svc-main" wx:if="{{address}}">
+      <view class="svc-addr">送至 {{address.area}} · {{address.detail}}</view>
+      <view class="svc-sub">{{address.subtitle}}</view>
+    </view>
+    <view class="svc-main" wx:else>
+      <view class="svc-addr">请选择收货地址</view>
+      <view class="svc-sub">起送 ¥{{shop.minPrice}} · 配送范围 {{shop.radius}} km 内</view>
+    </view>
+    <view class="svc-fee">
+      <text class="svc-lbl">预计配送费</text>
+      <text class="svc-val {{address && address.outOfRange ? 'out' : ''}}">{{address ? address.feeText : '—'}}</text>
+    </view>
+  </view>
+
+  <!-- 菜单：左侧分类 + 右侧商品（两栏各自独立滚动，页面本身不滚动） -->
+  <view class="menu">
+    <scroll-view scroll-y class="cats" enhanced show-scrollbar="{{false}}">
+      <view class="cats-inner">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="cat {{activeCat === item.id ? 'on' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onCatTap"
+        >
+          <text class="cat-name">{{item.name}}</text>
+          <text class="cat-n">{{item.count}} 款</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <scroll-view
+      scroll-y
+      class="products"
+      enhanced
+      show-scrollbar="{{false}}"
+      scroll-top="{{productsScrollTop}}"
+    >
+      <view class="products-inner">
+        <view
+          wx:for="{{products}}"
+          wx:key="id"
+          class="p-card {{item.soldOut ? 'is-soldout' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onProductTap"
+        >
+          <view class="p-tile" style="background: {{item.bg}}">
+            <image class="p-img" src="{{item.image}}" mode="aspectFit" />
+            <view wx:if="{{item.qty}}" class="p-qty">{{item.qty}}</view>
+          </view>
+          <view class="p-info">
+            <view class="p-name-row">
+              <text class="p-name">{{item.name}}</text>
+              <text wx:if="{{item.tag}}" class="tag {{item.tagClass}}">{{item.tag}}</text>
+            </view>
+            <view class="p-desc">{{item.desc}}</view>
+            <view class="p-sales">
+              <text>月售 {{item.sales}}</text>
+              <text wx:if="{{item.qty}}" class="p-picked">已点 {{item.qty}} 份</text>
+            </view>
+            <view class="p-bottom">
+              <view class="price">
+                <text class="price-unit">¥</text>
+                <text>{{item.priceText}}</text>
+                <text wx:if="{{item.hasSpecs}}" class="price-qi">起</text>
+              </view>
+              <view wx:if="{{item.soldOut}}" class="soldout">已售罄</view>
+              <view wx:else class="add-btn" data-id="{{item.id}}" catchtap="onAddTap">＋</view>
+            </view>
+          </view>
+        </view>
+        <view class="foot-note">演示店铺 · 菜品、价格与配送费均为本地模拟数据（测试号本地模式）</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 购物车栏 -->
+  <view wx:if="{{cartCount}}" class="cart-bar-wrap">
+    <view class="cart-bar">
+      <view class="cart-left" bindtap="onOpenCart">
+        <view class="cart-ico">
+          <text class="cart-ico-emoji">🛒</text>
+          <view class="cart-badge">{{cartCount}}</view>
+        </view>
+        <view class="cart-total">
+          <view class="cart-total-main">¥{{cartGoodsText}}</view>
+          <view class="cart-total-sub">共 {{cartPortions}} 份 · 另计打包费与配送费</view>
+        </view>
+      </view>
+      <view class="cart-go" bindtap="onGoConfirm">去结算</view>
+    </view>
+  </view>
+
+  <!-- 弹层：选规格 / 商品详情 / 购物车 -->
+  <view wx:if="{{sheet}}" class="overlay" bindtap="onCloseSheet" catchtouchmove="noop">
+    <view class="backdrop"></view>
+    <scroll-view scroll-y class="sheet" catchtap="noop" enhanced show-scrollbar="{{false}}">
+
+      <!-- 选规格 -->
+      <block wx:if="{{sheet.mode === 'spec'}}">
+        <view class="sheet-head">
+          <view class="sheet-title">{{sheet.product.name}}</view>
+          <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+        </view>
+        <view class="psheet-top">
+          <view class="p-tile psheet-tile" style="background: {{sheet.product.bg}}">
+            <image class="p-img" src="{{sheet.product.image}}" mode="aspectFit" />
+          </view>
+          <view class="psheet-info">
+            <view class="p-desc">{{sheet.product.desc}}</view>
+            <view class="psheet-price">
+              <text class="price-unit">¥</text>
+              <text>{{sheet.priceText}}</text>
+            </view>
+          </view>
+        </view>
+        <view wx:for="{{sheet.groups}}" wx:for-item="group" wx:key="gi" class="spec-block">
+          <view class="spec-title">
+            <text>{{group.name}}</text>
+            <text class="spec-mode {{group.multi ? 'multi' : ''}}">{{group.selectLabel}}</text>
+          </view>
+          <view class="chips">
+            <view
+              wx:for="{{group.options}}"
+              wx:for-item="opt"
+              wx:key="oi"
+              class="chip {{opt.on ? 'on' : ''}}"
+              data-gi="{{group.gi}}"
+              data-oi="{{opt.oi}}"
+              bindtap="onSpecOptionTap"
+            >
+              <text>{{opt.name}}</text>
+              <text wx:if="{{opt.addText}}" class="chip-add">{{opt.addText}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="qty-row">
+          <view class="qty-label">购买数量</view>
+          <view class="stepper">
+            <view class="step-btn" data-delta="-1" bindtap="onSheetQty">−</view>
+            <view class="step-q">{{sheet.qty}}</view>
+            <view class="step-btn plus" data-delta="1" bindtap="onSheetQty">＋</view>
+          </view>
+        </view>
+        <view class="sheet-submit btn btn-primary" bindtap="onAddSpec">加入购物车 ¥{{sheet.totalText}}</view>
+      </block>
+
+      <!-- 商品详情（无细分规格） -->
+      <block wx:elif="{{sheet.mode === 'detail'}}">
+        <view class="sheet-head">
+          <view class="sheet-title">商品详情</view>
+          <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+        </view>
+        <view class="detail-hero" style="background: {{sheet.product.bg}}">
+          <image class="detail-img" src="{{sheet.product.image}}" mode="aspectFit" />
+        </view>
+        <view class="detail-name">{{sheet.product.name}}</view>
+        <view class="detail-desc">{{sheet.product.desc}}</view>
+        <view class="psheet-price detail-price">
+          <text class="price-unit">¥</text>
+          <text>{{sheet.priceText}}</text>
+        </view>
+        <view class="qty-row">
+          <view class="qty-label">购买数量</view>
+          <view class="stepper">
+            <view class="step-btn" data-delta="-1" bindtap="onSheetQty">−</view>
+            <view class="step-q">{{sheet.qty}}</view>
+            <view class="step-btn plus" data-delta="1" bindtap="onSheetQty">＋</view>
+          </view>
+        </view>
+        <view class="sheet-submit btn btn-primary" bindtap="onAddDetail">加入购物车 ¥{{sheet.totalText}}</view>
+      </block>
+
+      <!-- 购物车清单 -->
+      <block wx:elif="{{sheet.mode === 'cart'}}">
+        <view class="sheet-head">
+          <view class="sheet-title">购物车（{{sheet.portions}} 份）</view>
+          <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+        </view>
+        <view wx:for="{{sheet.lines}}" wx:key="key" class="cart-row">
+          <view class="cart-tile" style="background: {{item.bg}}">
+            <image class="cart-img" src="{{item.image}}" mode="aspectFit" />
+          </view>
+          <view class="cart-info">
+            <view class="cart-name">{{item.name}}</view>
+            <view wx:if="{{item.specText}}" class="cart-spec">{{item.specText}}</view>
+            <view class="cart-line-total">¥{{item.lineTotalText}}</view>
+          </view>
+          <view class="stepper">
+            <view class="step-btn" data-key="{{item.key}}" bindtap="onCartMinus">−</view>
+            <view class="step-q">{{item.qty}}</view>
+            <view class="step-btn plus" data-key="{{item.key}}" bindtap="onCartPlus">＋</view>
+          </view>
+        </view>
+        <view class="cart-sheet-foot">
+          <view class="clear-btn" bindtap="onClearCart">清空购物车</view>
+          <view class="cart-sum">
+            <text class="cart-sum-lbl">商品合计</text>
+            <text class="cart-sum-v">¥{{sheet.goodsText}}</text>
+          </view>
+        </view>
+        <view class="sheet-submit btn btn-primary" bindtap="onGoConfirm">去结算（共 {{sheet.portions}} 份）</view>
+      </block>
+
+    </scroll-view>
+  </view>
+
+  <!-- 轻提示 -->
+  <view wx:if="{{toastText}}" class="toast">{{toastText}}</view>
+</view>

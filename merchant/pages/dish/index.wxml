@@ -1,0 +1,254 @@
+<view class="page dish-page page-tab">
+  <view class="page-title">菜品管理</view>
+  <view class="page-sub">共 {{total}} 款（当前分类）· 已下架 {{offCount}} 款。分类标签自动换行；下架菜品自动沉到底部并归入「已下架」分组；点击「＋ 新增菜品」随时添加。</view>
+
+  <!-- 分类筛选 -->
+  <view class="dish-cats">
+    <view
+      wx:for="{{cats}}"
+      wx:key="id"
+      class="dish-cat {{item.on ? 'on' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onCatTap"
+    >
+      <text>{{item.name}}</text>
+      <text class="dish-cat-n">{{item.count}}</text>
+    </view>
+    <view class="dish-cat dish-cat-add" bindtap="onAddCategoryTap">＋ 新增分类</view>
+  </view>
+
+  <view wx:if="{{total === 0}}" class="empty-card">
+    <view class="empty-ico">🥡</view>
+    <view class="empty-title">该分类暂无菜品</view>
+    <view class="empty-desc">点击下方「＋ 新增菜品」，新菜品会自动归入「{{dishCat === 'all' ? '当前分类' : '当前选中分类'}}」。</view>
+  </view>
+
+  <block wx:else>
+    <!-- 在售 / 默认上架 -->
+    <view class="dish-list">
+      <view wx:for="{{onList}}" wx:key="id" class="dish-card">
+        <view class="dish-tile" style="background: {{item.bg}}">
+          <image wx:if="{{item.image}}" class="dish-img" src="{{item.image}}" mode="aspectFit" />
+          <text wx:else class="dish-emoji">{{item.emoji}}</text>
+        </view>
+        <view class="dish-info">
+          <view class="dish-name-row">
+            <text class="dish-name">{{item.name}}</text>
+            <text wx:if="{{item.soldOut}}" class="tag tag-red">售罄</text>
+            <text wx:else class="tag tag-green">在售</text>
+          </view>
+          <view class="dish-spec">{{item.specSummary}}</view>
+          <view class="dish-meta">
+            <text wx:if="{{item.catName}}" class="dish-cat-name">{{item.catName}} · </text>
+            <text class="dish-price">¥{{item.priceText}}</text>
+          </view>
+        </view>
+        <view class="dish-side">
+          <view class="dish-btn edit" data-id="{{item.id}}" bindtap="onEditDish">编辑</view>
+          <view class="dish-btn put-off" data-id="{{item.id}}" bindtap="onToggleShelf">下架</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 已下架分组 -->
+    <block wx:if="{{offList.length}}">
+      <view class="off-divider">已下架（{{offCount}}）</view>
+      <view class="dish-list">
+        <view wx:for="{{offList}}" wx:key="id" class="dish-card off">
+          <view class="dish-tile" style="background: {{item.bg}}">
+            <image wx:if="{{item.image}}" class="dish-img" src="{{item.image}}" mode="aspectFit" />
+            <text wx:else class="dish-emoji">{{item.emoji}}</text>
+          </view>
+          <view class="dish-info">
+            <view class="dish-name-row">
+              <text class="dish-name">{{item.name}}</text>
+              <text class="tag tag-gray">已下架</text>
+            </view>
+            <view class="dish-spec">{{item.specSummary}}</view>
+            <view class="dish-meta">
+              <text wx:if="{{item.catName}}" class="dish-cat-name">{{item.catName}} · </text>
+              <text class="dish-price">¥{{item.priceText}}</text>
+            </view>
+          </view>
+          <view class="dish-side">
+            <view class="dish-btn edit" data-id="{{item.id}}" bindtap="onEditDish">编辑</view>
+            <view class="dish-btn put-on" data-id="{{item.id}}" bindtap="onToggleShelf">上架</view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <view class="dish-space"></view>
+  <view class="dish-add-bar">
+    <view class="dish-add-btn" bindtap="openNewDish">＋ 新增菜品</view>
+  </view>
+
+  <!-- 弹层：新增分类 / 菜品编辑（主界面 / 分组 / 选项） -->
+  <view wx:if="{{sheet}}" class="overlay" bindtap="onCloseSheet" catchtouchmove="noop">
+    <view class="backdrop"></view>
+    <scroll-view scroll-y class="sheet" catchtap="noop" enhanced show-scrollbar="{{false}}">
+
+      <!-- 新增分类 -->
+      <block wx:if="{{sheet.mode === 'category'}}">
+        <view class="sheet-head">
+          <view class="sheet-title">新增分类</view>
+          <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+        </view>
+        <view class="field-label">分类名称</view>
+        <input class="field-input" value="{{sheet.name}}" maxlength="8" placeholder="最多 8 个字，如：招牌螺蛳粉" bindinput="onCatNameInput" />
+        <view class="sheet-hint">不可与已有分类重名；创建后自动切换到新分类，新增菜品会自动归入当前分类。</view>
+        <view wx:if="{{sheet.error}}" class="sheet-error">{{sheet.error}}</view>
+        <view class="btn btn-primary sheet-submit" bindtap="onSaveCategory">创建分类</view>
+      </block>
+
+      <!-- 菜品主界面 -->
+      <block wx:elif="{{sheet.mode === 'dish' && sheet.page === 'main'}}">
+        <view class="sheet-head">
+          <view class="sheet-title">{{sheet.draft.id ? '编辑菜品' : '新增菜品'}}</view>
+          <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+        </view>
+
+        <view class="field-label">菜品名称</view>
+        <input class="field-input" value="{{sheet.draft.name}}" data-field="name" bindinput="onDishFieldInput" maxlength="20" placeholder="如：原味螺蛳粉" />
+
+        <view class="field-label">价格</view>
+        <view class="price-input-wrap">
+          <text class="price-prefix">¥</text>
+          <input class="field-input price-field" value="{{sheet.draft.price}}" data-field="price" bindinput="onDishFieldInput" type="digit" maxlength="6" placeholder="0.00" />
+        </view>
+
+        <view class="field-label">主图</view>
+        <view class="main-img-row">
+          <view class="main-img-box" style="background: {{sheet.draft.bg}}">
+            <image wx:if="{{sheet.draft.image}}" class="main-img" src="{{sheet.draft.image}}" mode="aspectFill" />
+            <text wx:else class="main-img-emoji">{{sheet.draft.emoji}}</text>
+          </view>
+          <view class="main-img-actions">
+            <view class="mini-btn" bindtap="onChooseMainImage">{{sheet.draft.image ? '更换主图' : '上传主图'}}</view>
+            <view wx:if="{{sheet.draft.image}}" class="mini-btn ghost" bindtap="onRemoveMainImage">移除主图</view>
+            <view class="field-hint">未上传时使用默认插画 / emoji 占位</view>
+          </view>
+        </view>
+
+        <view class="field-label">餐品描述（{{sheet.descLen}}/60）</view>
+        <textarea class="field-textarea" value="{{sheet.draft.desc}}" data-field="desc" bindinput="onDishFieldInput" maxlength="60" placeholder="口味、配料、卖点等，最多 60 字"></textarea>
+
+        <view class="field-label">参考图（{{sheet.refCount}}/5）</view>
+        <view class="ref-grid">
+          <view wx:for="{{sheet.draft.refImages}}" wx:key="*this" class="ref-item">
+            <image class="ref-img" src="{{item}}" mode="aspectFill" />
+            <view class="ref-del" data-idx="{{index}}" bindtap="onRemoveRefImage">✕</view>
+          </view>
+          <view wx:if="{{sheet.canAddRef}}" class="ref-add" bindtap="onChooseRefImage">
+            <text class="ref-add-plus">＋</text>
+            <text class="ref-add-text">上传参考图</text>
+          </view>
+        </view>
+
+        <view class="field-label">规格选项</view>
+        <view class="field-hint spec-tip">点分组设置名称、选择方式（单选 / 多选）与选项；选择方式会显示在顾客点餐弹层</view>
+        <view class="spec-list">
+          <view wx:for="{{sheet.specRows}}" wx:key="gi" class="spec-row" data-gi="{{item.gi}}" bindtap="onSpecGroupTap">
+            <view class="spec-row-main">
+              <view class="spec-row-name-row">
+                <text class="spec-row-name">{{item.name}}</text>
+                <text class="spec-row-mode {{item.multi ? 'multi' : ''}}">{{item.selectLabel}}</text>
+              </view>
+              <view class="spec-row-meta">{{item.meta}}</view>
+            </view>
+            <text class="spec-arrow">›</text>
+          </view>
+          <view wx:if="{{!sheet.specRows.length}}" class="spec-empty">未配置规格：顾客端不显示「起」，点＋直接加购并显示已点份数</view>
+          <view class="spec-add" bindtap="onAddSpecGroup">＋ 新增规格分组</view>
+        </view>
+
+        <view class="field-label">分类</view>
+        <view class="chips">
+          <view
+            wx:for="{{sheet.catOptions}}"
+            wx:key="id"
+            class="chip {{item.on ? 'on' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDishCatTap"
+          >
+            {{item.name}}
+          </view>
+        </view>
+
+        <view class="switch-row">
+          <view>
+            <view class="switch-title">是否上架</view>
+            <view class="field-hint">下架后顾客端不可见，列表中自动沉到底部</view>
+          </view>
+          <switch checked="{{sheet.draft.onShelf}}" color="#F4562A" bindchange="onOnShelfChange" />
+        </view>
+
+        <view wx:if="{{sheet.error}}" class="sheet-error">{{sheet.error}}</view>
+        <view class="btn-row sheet-submit">
+          <view class="btn btn-ghost" bindtap="onCloseSheet">取消</view>
+          <view class="btn btn-primary" bindtap="onSaveDish">保存菜品</view>
+        </view>
+      </block>
+
+      <!-- 分组页 -->
+      <block wx:elif="{{sheet.mode === 'dish' && sheet.page === 'group'}}">
+        <view class="spec-nav">
+          <view class="spec-back" data-page="main" bindtap="onSpecBack">‹ 返回菜品</view>
+          <view class="sheet-title">编辑分组</view>
+          <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+        </view>
+        <view class="field-label">分组名称（如：辣度 / 加料）</view>
+        <input class="field-input" value="{{sheet.groupName}}" bindinput="onSpecGroupNameInput" maxlength="10" placeholder="分组名称" />
+        <view class="field-label">选择方式</view>
+        <view class="chips">
+          <view class="chip {{!sheet.groupMulti ? 'on' : ''}}" data-multi="0" bindtap="onSpecGroupMultiTap">单选</view>
+          <view class="chip {{sheet.groupMulti ? 'on' : ''}}" data-multi="1" bindtap="onSpecGroupMultiTap">多选</view>
+        </view>
+        <view class="field-hint">单选：同组最多选 1 项（如辣度）；多选：可同时选多项（如加料）。</view>
+        <view class="field-label">选项列表</view>
+        <view class="opt-list">
+          <view wx:for="{{sheet.groupOptions}}" wx:key="oi" class="opt-row" data-oi="{{item.oi}}" bindtap="onSpecOptionTap">
+            <text class="opt-name">{{item.name}}</text>
+            <text class="opt-add">{{item.addText}}</text>
+            <text class="spec-arrow">›</text>
+          </view>
+          <view wx:if="{{!sheet.groupOptions.length}}" class="spec-empty">还没有选项，点击下方「添加选项」；每个选项可设置是否需要增加金额。</view>
+          <view class="spec-add" bindtap="onAddSpecOption">＋ 添加选项</view>
+        </view>
+        <view class="opt-danger" bindtap="onRemoveSpecGroup">删除整个分组</view>
+        <view class="btn btn-primary sheet-submit" data-page="main" bindtap="onSpecBack">完成</view>
+      </block>
+
+      <!-- 选项页 -->
+      <block wx:elif="{{sheet.mode === 'dish' && sheet.page === 'option'}}">
+        <view class="spec-nav">
+          <view class="spec-back" data-page="group" bindtap="onSpecBack">‹ 返回分组</view>
+          <view class="sheet-title">选项设置</view>
+          <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+        </view>
+        <view class="field-label">选项名称</view>
+        <input class="field-input" value="{{sheet.option.name}}" bindinput="onSpecOptionNameInput" maxlength="12" placeholder="如：微辣 / 炸蛋" />
+        <view class="switch-row">
+          <view>
+            <view class="switch-title">是否需要增加金额</view>
+            <view class="field-hint">关闭 = 不加价（0 元）；开启后填写加价金额</view>
+          </view>
+          <switch checked="{{sheet.option.chargeOn}}" color="#F4562A" bindchange="onOptionChargeChange" />
+        </view>
+        <block wx:if="{{sheet.option.chargeOn}}">
+          <view class="field-label">加价金额</view>
+          <view class="price-input-wrap">
+            <text class="price-prefix">+¥</text>
+            <input class="field-input price-field" value="{{sheet.option.addInput}}" type="digit" maxlength="6" placeholder="如 1.5" bindinput="onOptionAddInput" />
+          </view>
+          <view class="field-hint">按 0.5 元步进，如 0.5 / 1 / 1.5 / 3</view>
+        </block>
+        <view class="opt-danger" bindtap="onRemoveSpecOption">删除该选项</view>
+        <view class="btn btn-primary sheet-submit" data-page="group" bindtap="onSpecBack">完成</view>
+      </block>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{toastText}}" class="toast">{{toastText}}</view>
+</view>

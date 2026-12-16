@@ -1,0 +1,290 @@
+<view class="page shop-page page-tab">
+  <view class="shop-tip">营业设置修改即时生效；送费设置与配送费浮动规则需在各自分区内编辑并保存。</view>
+
+  <!-- 门店信息 + 营业设置（合并卡片） -->
+  <view wx:if="{{shop}}" class="card section shop-main">
+    <view class="shop-head">
+      <view class="shop-avatar">🍜</view>
+      <view class="shop-head-main">
+        <view class="shop-name-row">
+          <text class="shop-name">{{shop.name}}</text>
+          <text class="tag {{shop.open ? 'tag-green' : 'tag-gray'}}">{{shop.open ? '营业中' : '休息中'}}</text>
+        </view>
+        <view class="shop-owner">店主：{{shop.owner}}</view>
+      </view>
+    </view>
+
+    <view class="shop-contact">
+      <view class="contact-line"><text class="contact-ico">📍</text><text class="contact-text">{{shop.address}}</text></view>
+      <view class="contact-line"><text class="contact-ico">📞</text><text class="contact-text">{{shop.phone}}</text></view>
+    </view>
+
+    <view class="merge-divider">
+      <text class="merge-bar"></text>
+      <text class="merge-title">营业设置</text>
+    </view>
+
+    <view class="setting-row">
+      <view>
+        <view class="setting-label">营业状态</view>
+        <view class="setting-hint">关闭后顾客端无法下单</view>
+      </view>
+      <switch checked="{{shop.open}}" color="#F4562A" bindchange="onOpenChange" />
+    </view>
+    <view class="setting-row">
+      <view class="setting-label">营业时间</view>
+      <view class="time-range">
+        <picker mode="time" value="{{shop.openTime}}" data-field="openTime" bindchange="onTimeChange">
+          <view class="time-pill">{{shop.openTime}}</view>
+        </picker>
+        <text class="time-sep">–</text>
+        <picker mode="time" value="{{shop.closeTime}}" data-field="closeTime" bindchange="onTimeChange">
+          <view class="time-pill">{{shop.closeTime}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="setting-row">
+      <view class="setting-label-block">起送金额</view>
+      <view class="num-wrap">
+        <text class="unit">¥</text>
+        <input class="num-input" value="{{shop.minPrice}}" data-field="minPrice" type="digit" maxlength="6" bindinput="onBasicInput" bindblur="onBasicBlur" />
+      </view>
+    </view>
+    <view class="setting-hint indent">仅商品金额门槛（不含配送费），顾客商品金额不足时不可提交订单</view>
+    <view class="setting-row">
+      <view class="setting-label-block">打包费</view>
+      <view class="num-wrap">
+        <text class="unit">¥</text>
+        <input class="num-input" value="{{shop.packFee}}" data-field="packFee" type="digit" maxlength="6" bindinput="onBasicInput" bindblur="onBasicBlur" />
+        <text class="unit">/ 单</text>
+      </view>
+    </view>
+    <view class="setting-hint indent">每单固定收取，可按成本设为 0 元不收（默认 ¥2）</view>
+    <view class="setting-label-block mt">公告</view>
+    <textarea class="notice-input" value="{{shop.notice}}" data-field="notice" maxlength="60" placeholder="如：今日例汤免费～" bindinput="onBasicInput" bindblur="onBasicBlur"></textarea>
+  </view>
+
+  <!-- 自动出餐 -->
+  <view class="card section">
+    <view class="section-head">
+      <text class="section-title">自动出餐</text>
+      <text class="tag tag-brand">出餐即自动呼叫骑手</text>
+    </view>
+    <view class="setting-row">
+      <view>
+        <view class="setting-label">自动出餐开关</view>
+        <view class="setting-hint">接单后自动计时，到点自动出餐并呼叫骑手</view>
+      </view>
+      <switch checked="{{shop.autoReady}}" color="#F4562A" bindchange="onAutoReadyChange" />
+    </view>
+    <view class="setting-row">
+      <view class="setting-label-block">自动出餐时间</view>
+      <view class="num-wrap">
+        <input class="num-input" value="{{shop.autoReadyMin}}" data-field="autoReadyMin" type="number" maxlength="3" bindinput="onBasicInput" bindblur="onBasicBlur" />
+        <text class="unit">分钟</text>
+      </view>
+    </view>
+    <view class="setting-hint">可输入 1–120 分钟（默认 10 分钟）；手动点「出餐完成」视为提前出餐并结束自动计时；拒单 / 退款 / 取消后自动出餐失效。</view>
+  </view>
+
+  <!-- 送费设置 -->
+  <view class="card section">
+    <view class="section-head">
+      <text class="section-title">送费设置</text>
+      <view wx:if="{{!feeEditing}}" class="section-edit" bindtap="onFeeEdit">编辑</view>
+      <view wx:else class="section-actions">
+        <view class="mini-action" bindtap="onFeeCancel">取消</view>
+        <view class="mini-action primary" bindtap="onFeeSave">保存</view>
+      </view>
+    </view>
+
+    <!-- 只读展示 -->
+    <block wx:if="{{!feeEditing && vm}}">
+      <view class="info-row"><text class="info-k">配送半径</text><text class="info-v">{{vm.radiusText}}（0.5–10 km）</text></view>
+      <view class="sub-title">阶梯配送费</view>
+      <view class="tier-list">
+        <view wx:for="{{vm.tiers}}" wx:key="key" class="tier-row">
+          <view class="tier-left">
+            <view class="tier-range">{{item.rangeText}}</view>
+            <view wx:if="{{item.ruleText}}" class="tier-rule">{{item.ruleText}}</view>
+          </view>
+          <view class="tier-right">
+            <text wx:if="{{item.adjusted}}" class="tier-base">{{item.baseText}}</text>
+            <text class="tier-final {{item.adjusted ? 'adjusted' : ''}}">{{item.finalText}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="tier-note">{{vm.rulesSummary}}</view>
+
+      <view class="sub-title">大单份数加价</view>
+      <view class="heavy-note">{{vm.heavyText}}</view>
+      <view class="tier-note">按订单总份数判定，第一段起点之前份数免费；超过最后一档前上限（默认 25 份）时提示建议分单。</view>
+
+      <view class="info-row"><text class="info-k">差价承担上限</text><text class="info-v">{{vm.diffCapText}} / 单（下单与发单价差，商家承担）</text></view>
+      <view class="info-row"><text class="info-k">单笔小费上限</text><text class="info-v">{{vm.tipCapText}} / 单（追加配送费）</text></view>
+    </block>
+
+    <!-- 编辑态 -->
+    <block wx:elif="{{feeEditing && feeDraft}}">
+      <view class="setting-row">
+        <view class="setting-label-block">配送半径</view>
+        <view class="num-wrap">
+          <input class="num-input wide" value="{{feeDraft.radius}}" data-field="radius" type="digit" maxlength="5" bindinput="onFeeFieldInput" />
+          <text class="unit">km</text>
+        </view>
+      </view>
+      <view class="setting-hint indent">0.5–10 km；修改半径时最后一段阶梯终点自动跟随</view>
+
+      <view class="sub-title">阶梯配送费（从 0 km 起首尾衔接，最后一段终点 = 配送半径）</view>
+      <view class="fee-edit-list">
+        <view wx:for="{{feeDraft.tiers}}" wx:key="index" class="fee-edit-row">
+          <input class="cell-input" value="{{item.from}}" data-idx="{{index}}" data-field="from" type="digit" maxlength="5" bindinput="onTierInput" placeholder="起" />
+          <text class="dash">–</text>
+          <input class="cell-input" value="{{item.to}}" data-idx="{{index}}" data-field="to" type="digit" maxlength="5" bindinput="onTierInput" placeholder="止" />
+          <text class="unit">km</text>
+          <text class="yen">¥</text>
+          <input class="cell-input fee" value="{{item.fee}}" data-idx="{{index}}" data-field="fee" type="digit" maxlength="6" bindinput="onTierInput" placeholder="费" />
+          <view class="row-del" data-idx="{{index}}" bindtap="onRemoveTier">✕</view>
+        </view>
+        <view class="add-btn" bindtap="onAddTier">＋ 添加阶段（默认拆分最后一段）</view>
+      </view>
+
+      <view class="sub-title">大单份数加价（按份数，第一段起点之前免费，最后一段为「以上」）</view>
+      <view class="fee-edit-list">
+        <view wx:for="{{feeDraft.heavyTiers}}" wx:key="index" class="fee-edit-row">
+          <input class="cell-input" value="{{item.from}}" data-idx="{{index}}" data-field="from" type="number" maxlength="4" bindinput="onHeavyInput" placeholder="起" />
+          <text class="dash">–</text>
+          <view wx:if="{{index === feeDraft.heavyTiers.length - 1}}" class="cell-static">以上</view>
+          <input wx:else class="cell-input" value="{{item.to}}" data-idx="{{index}}" data-field="to" type="number" maxlength="4" bindinput="onHeavyInput" placeholder="止" />
+          <text class="unit">份</text>
+          <text class="yen">+¥</text>
+          <input class="cell-input fee" value="{{item.add}}" data-idx="{{index}}" data-field="add" type="digit" maxlength="6" bindinput="onHeavyInput" placeholder="加价" />
+          <view class="row-del" data-idx="{{index}}" bindtap="onRemoveHeavyTier">✕</view>
+        </view>
+        <view class="add-btn" bindtap="onAddHeavyTier">＋ 添加档位</view>
+      </view>
+      <view class="tier-note">默认前 8 份免费：首档起点填 9 即表示 1–8 份免费；档位需连续（下一档起点 = 上一档终点 + 1）。</view>
+
+      <view class="setting-row">
+        <view class="setting-label-block">差价承担上限</view>
+        <view class="num-wrap">
+          <text class="unit">¥</text>
+          <input class="num-input" value="{{feeDraft.diffCap}}" data-field="diffCap" type="digit" maxlength="6" bindinput="onFeeFieldInput" />
+          <text class="unit">/ 单</text>
+        </view>
+      </view>
+      <view class="setting-row">
+        <view class="setting-label-block">单笔小费上限</view>
+        <view class="num-wrap">
+          <text class="unit">¥</text>
+          <input class="num-input" value="{{feeDraft.tipCap}}" data-field="tipCap" type="digit" maxlength="6" bindinput="onFeeFieldInput" />
+          <text class="unit">/ 单</text>
+        </view>
+      </view>
+      <view wx:if="{{feeError}}" class="sheet-error">{{feeError}}</view>
+      <view class="tier-note">点右上角「保存」校验并生效；「取消」或离开页面恢复原值。</view>
+    </block>
+  </view>
+
+  <!-- 配送费浮动规则 -->
+  <view class="card section">
+    <view class="section-head">
+      <text class="section-title">配送费浮动规则</text>
+      <view class="section-edit {{rulesEditing ? 'primary' : ''}}" bindtap="onRulesEditTap">{{rulesEditing ? '完成' : '编辑规则'}}</view>
+    </view>
+
+    <view wx:if="{{rulesEditing}}" class="tier-note edit-hint">编辑态：可增删规则、改名、设置生效时段 / 星期 / 可选日期段、浮动方式与数值；点「完成」校验全部规则并保存，校验失败会停留并提示。</view>
+    <view wx:else class="tier-note edit-hint">可同时开启多条规则；开启后不展开详情。真实下单仅匹配当前时间 / 星期 / 日期的规则，多条同时命中取最高价、不叠加。</view>
+
+    <view wx:for="{{rules}}" wx:key="id" class="rule-card {{item.enabled ? 'on' : ''}}">
+      <!-- 只读态：折叠卡片（名称 + 条件摘要 + 开关） -->
+      <block wx:if="{{!rulesEditing}}">
+        <view class="rule-top">
+          <view class="rule-main">
+            <view class="rule-name">{{item.name || '未命名规则'}}</view>
+            <view wx:if="{{item.enabled}}" class="rule-cond">{{item.condText}}</view>
+            <view wx:else class="rule-off-text">未开启</view>
+          </view>
+          <switch checked="{{item.enabled}}" color="#F4562A" data-id="{{item.id}}" bindchange="onRuleToggle" />
+        </view>
+        <view wx:if="{{item.enabled}}" class="rule-action">{{item.actionText}}</view>
+      </block>
+
+      <!-- 编辑态：展开全部字段 -->
+      <block wx:else>
+        <view class="rule-top">
+          <input class="rule-name-input" value="{{item.name}}" data-id="{{item.id}}" maxlength="12" placeholder="规则名称（≤12 字）" bindinput="onRuleNameInput" />
+          <switch checked="{{item.enabled}}" color="#F4562A" data-id="{{item.id}}" bindchange="onRuleToggle" />
+        </view>
+
+        <view class="rule-field-label">生效时段（跨零点按次日；开始与结束不能相同）</view>
+        <view class="time-range">
+          <picker mode="time" value="{{item.start}}" data-id="{{item.id}}" data-field="start" bindchange="onRuleTimeChange">
+            <view class="time-pill">{{item.start || '开始'}}</view>
+          </picker>
+          <text class="time-sep">–</text>
+          <picker mode="time" value="{{item.end}}" data-id="{{item.id}}" data-field="end" bindchange="onRuleTimeChange">
+            <view class="time-pill">{{item.end || '结束'}}</view>
+          </picker>
+        </view>
+
+        <view class="rule-field-label">生效星期（至少选一天）</view>
+        <view class="weekday-row">
+          <view
+            wx:for="{{item.weekdays}}"
+            wx:for-item="wd"
+            wx:key="v"
+            class="weekday {{wd.on ? 'on' : ''}}"
+            data-id="{{item.id}}"
+            data-v="{{wd.v}}"
+            bindtap="onRuleDayToggle"
+          >
+            {{wd.label}}
+          </view>
+        </view>
+        <view class="quick-row">
+          <view class="quick-btn" data-id="{{item.id}}" data-preset="all" bindtap="onRuleDaysQuick">每天</view>
+          <view class="quick-btn" data-id="{{item.id}}" data-preset="workday" bindtap="onRuleDaysQuick">工作日</view>
+          <view class="quick-btn" data-id="{{item.id}}" data-preset="weekend" bindtap="onRuleDaysQuick">周末</view>
+          <view class="quick-btn" data-id="{{item.id}}" bindtap="onRuleDateToggle">{{item.dateOpen ? '清除限定日期' : '＋ 限定生效日期（可选）'}}</view>
+        </view>
+
+        <block wx:if="{{item.dateOpen}}">
+          <view class="rule-field-label">生效日期段（留空不限）</view>
+          <view class="time-range">
+            <picker mode="date" value="{{item.dateFrom}}" data-id="{{item.id}}" data-field="dateFrom" bindchange="onRuleDateChange">
+              <view class="time-pill wide">{{item.dateFrom || '开始日期（不限）'}}</view>
+            </picker>
+            <text class="time-sep">至</text>
+            <picker mode="date" value="{{item.dateTo}}" data-id="{{item.id}}" data-field="dateTo" bindchange="onRuleDateChange">
+              <view class="time-pill wide">{{item.dateTo || '结束日期（不限）'}}</view>
+            </picker>
+          </view>
+        </block>
+
+        <view class="rule-field-label">浮动方式（多条同时命中取最高价，不叠加）</view>
+        <view class="chips">
+          <view class="chip {{item.fixedOn ? 'on' : ''}}" data-id="{{item.id}}" data-mode="fixed" bindtap="onRuleModeTap">固定加价</view>
+          <view class="chip {{item.percentOn ? 'on' : ''}}" data-id="{{item.id}}" data-mode="percent" bindtap="onRuleModeTap">按比例上浮</view>
+        </view>
+
+        <view class="rule-field-label">{{item.percentOn ? '上浮比例（0–100%）' : '加价金额（元）'}}</view>
+        <view class="num-wrap">
+          <text wx:if="{{!item.percentOn}}" class="unit">+¥</text>
+          <input class="num-input" value="{{item.value}}" data-id="{{item.id}}" type="digit" maxlength="6" placeholder="{{item.percentOn ? '如 15' : '如 2'}}" bindinput="onRuleValueInput" />
+          <text class="unit">{{item.percentOn ? '%' : '元'}}</text>
+        </view>
+
+        <view class="rule-del" data-id="{{item.id}}" bindtap="onRuleRemove">删除规则</view>
+      </block>
+    </view>
+
+    <view wx:if="{{rulesEditing}}" class="add-btn" bindtap="onRuleAdd">＋ 添加规则</view>
+    <view wx:if="{{ruleError}}" class="sheet-error">{{ruleError}}</view>
+
+    <view wx:if="{{!rulesEditing && vm}}" class="tier-note">{{vm.rulesSummary}}</view>
+    <view wx:if="{{!rulesEditing && vm}}" class="tier-note">阶梯表参考价已按所有已开启规则取最高价展示；真实下单按当前时间匹配。</view>
+  </view>
+
+  <view wx:if="{{toastText}}" class="toast">{{toastText}}</view>
+</view>

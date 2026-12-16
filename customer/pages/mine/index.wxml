@@ -1,0 +1,57 @@
+<view class="page mine page-tab">
+  <!-- 已登录 -->
+  <view wx:if="{{loggedIn}}" class="profile-card">
+    <view class="avatar">🍜</view>
+    <view class="profile-info">
+      <view class="profile-name">{{user.name}}</view>
+      <view class="profile-sub">{{user.phoneText}} · 已登录（演示）</view>
+    </view>
+  </view>
+  <!-- 未登录 -->
+  <view wx:else class="profile-card">
+    <view class="avatar">👤</view>
+    <view class="profile-info">
+      <view class="profile-name">未登录</view>
+      <view class="profile-sub">登录后查看订单、管理收货地址</view>
+    </view>
+    <view class="profile-login" bindtap="onLoginTap">微信一键登录</view>
+  </view>
+  <view class="login-hint">当前为演示登录：不获取真实微信资料，仅切换本机登录态</view>
+
+  <view class="cell-card">
+    <view wx:if="{{loggedIn}}" class="cell" bindtap="onAddressTap">
+      <view class="cell-ico">📍</view>
+      <view class="cell-main">
+        <view class="cell-label">收货地址</view>
+        <view class="cell-sub">管理地址簿与默认地址</view>
+      </view>
+      <view class="cell-arrow">›</view>
+    </view>
+    <view class="cell" bindtap="onCallTap">
+      <view class="cell-ico">📞</view>
+      <view class="cell-main">
+        <view class="cell-label">联系商家</view>
+        <view class="cell-sub">{{phone}}</view>
+      </view>
+      <view class="cell-arrow">›</view>
+    </view>
+    <view class="cell" bindtap="onAboutTap">
+      <view class="cell-ico">ℹ️</view>
+      <view class="cell-main">
+        <view class="cell-label">关于本演示</view>
+        <view class="cell-sub">v{{version}} · 本地演示模式</view>
+      </view>
+      <view class="cell-arrow">›</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loggedIn}}" class="logout-link" bindtap="onLogoutTap">退出登录（演示）</view>
+
+  <view class="shop-card">
+    <view class="shop-label">当前门店</view>
+    <view class="shop-name">{{shopName}}</view>
+    <view class="shop-sub">数据模式：本地演示（测试号不支持云开发；下单为模拟支付，订单与商家版暂不互通）</view>
+  </view>
+
+  <view class="reset-link" bindtap="onResetTap">重置演示数据</view>
+</view>

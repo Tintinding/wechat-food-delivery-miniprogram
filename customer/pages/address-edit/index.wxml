@@ -1,0 +1,43 @@
+<view class="page edit-page">
+  <view class="card form-card">
+    <view class="form-row">
+      <text class="form-label">联系人</text>
+      <input class="form-input" value="{{form.name}}" data-field="name" bindinput="onFieldInput" placeholder="收货人姓名" maxlength="12" />
+    </view>
+    <view class="form-row">
+      <text class="form-label">手机号</text>
+      <input class="form-input" value="{{form.phone}}" data-field="phone" bindinput="onFieldInput" type="number" placeholder="11 位手机号" maxlength="11" />
+    </view>
+    <view class="form-row">
+      <text class="form-label">所在区域</text>
+      <input class="form-input" value="{{form.area}}" data-field="area" bindinput="onFieldInput" placeholder="如：城中区" maxlength="10" />
+    </view>
+    <view class="form-row align-top">
+      <text class="form-label">详细地址</text>
+      <textarea class="form-textarea" value="{{form.detail}}" data-field="detail" bindinput="onFieldInput" placeholder="街道、小区、楼栋、门牌号" maxlength="60"></textarea>
+    </view>
+    <view class="map-btn" bindtap="onMapPick">🗺 地图选点（自动填写地址与距离）</view>
+
+    <view class="form-row">
+      <text class="form-label">距门店距离</text>
+      <view class="dist-wrap">
+        <input class="form-input dist-input" value="{{form.distKm}}" data-field="distKm" bindinput="onFieldInput" type="digit" placeholder="如 2.5" maxlength="5" />
+        <text class="dist-unit">km</text>
+      </view>
+    </view>
+    <view class="form-hint">用于演示配送费询价：地图选点后自动计算直线距离，也可手动填写；超过门店配送半径时该地址不可下单。</view>
+
+    <view class="form-row switch-row">
+      <view>
+        <view class="form-label-block">设为默认地址</view>
+        <view class="form-hint inline">下单时优先使用该地址</view>
+      </view>
+      <switch checked="{{form.isDefault}}" color="#F4562A" bindchange="onDefaultChange" />
+    </view>
+  </view>
+
+  <view wx:if="{{errorText}}" class="warn-line">{{errorText}}</view>
+
+  <view class="btn btn-primary save-btn" bindtap="onSave">保存地址</view>
+  <view wx:if="{{canDelete}}" class="delete-link" bindtap="onDelete">删除该地址</view>
+</view>

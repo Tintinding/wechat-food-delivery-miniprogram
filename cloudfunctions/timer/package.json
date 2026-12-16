@@ -1,0 +1,9 @@
+{
+  "name": "food-delivery-timer",
+  "version": "1.0.0",
+  "description": "Cloud function: timer (food delivery mini program template)",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

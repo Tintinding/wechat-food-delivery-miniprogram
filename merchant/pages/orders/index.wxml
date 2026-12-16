@@ -1,0 +1,154 @@
+<view class="page orders-page page-tab">
+  <!-- 门店条 -->
+  <view class="shop-bar">
+    <view class="shop-avatar">🍜</view>
+    <view class="shop-meta">
+      <view class="shop-name">{{shop.name}}</view>
+      <view class="shop-sub">{{shop.open ? '营业中' : '休息中'}} · {{shop.hours}} · {{shop.autoReadyText}}</view>
+    </view>
+    <view class="status-pill {{shop.open ? 'on' : ''}}">{{shop.open ? '营业中' : '休息中'}}</view>
+  </view>
+
+  <!-- 4 个可视化状态卡 -->
+  <view class="stat-grid">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="stat-card {{item.current ? 'current' : ''}} {{item.hot ? 'hot' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onTabTap"
+    >
+      <view class="stat-ico">{{item.icon}}</view>
+      <view class="stat-num">{{item.count}}</view>
+      <view class="stat-lab">{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 提醒区 -->
+  <view wx:if="{{pendingCount}}" class="remind-strip warn">🔔 有 {{pendingCount}} 笔新订单待接单，请尽快处理</view>
+  <view wx:if="{{afterSale.pendingTotal}}" class="remind-strip danger" bindtap="onGoAfterSale">
+    <text class="remind-text">🛎 有 {{afterSale.pendingTotal}} 笔退单 / 售后申请待处理（取消 {{afterSale.pendingCancel}} 笔 · 退款 {{afterSale.pendingRefund}} 笔）</text>
+    <text class="remind-arrow">›</text>
+  </view>
+
+  <!-- 订单卡片 -->
+  <view wx:if="{{orders.length}}">
+    <view
+      wx:for="{{orders}}"
+      wx:key="id"
+      class="mo-card {{item.waitTone}} {{item.isCancelRequest ? 'alert' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onCardTap"
+    >
+      <view class="mo-head">
+        <text class="mo-no">{{item.no}}</text>
+        <text class="mo-time">{{item.timeText}}</text>
+        <view class="mo-tags">
+          <text class="tag tag-{{item.mainTag.tone}}">{{item.mainTag.text}}</text>
+          <text wx:for="{{item.subTags}}" wx:for-item="tg" wx:key="text" class="tag tag-{{tg.tone}}">{{tg.text}}</text>
+          <text wx:if="{{item.isBig}}" class="tag tag-amber">{{item.bigText}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{item.waitText}}" class="wait-badge {{item.waitTone}}">{{item.waitText}}</view>
+
+      <view wx:if="{{item.isCancelRequest}}" class="cancel-req">顾客申请取消：{{item.cancelReason}}（点击卡片处理）</view>
+
+      <view class="mo-customer">
+        <text class="mo-cname">{{item.customerName}}</text>
+        <text class="mo-addr">{{item.addressLine}} · {{item.distText}}</text>
+      </view>
+
+      <view class="mo-items">
+        <view wx:for="{{item.items}}" wx:for-item="it" wx:key="key" class="mo-item">
+          <image class="mo-thumb" src="{{it.image}}" mode="aspectFit" />
+          <text class="mo-iname">{{it.name}}<text wx:if="{{it.specText}}" class="mo-ispec">（{{it.specText}}）</text></text>
+          <text class="mo-iqty">×{{it.qty}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{item.remark}}" class="mo-remark">📝 备注：{{item.remark}}</view>
+      <view wx:if="{{item.riderStatusText}}" class="mo-rider">🛵 骑手：{{item.riderStatusText}}</view>
+
+      <view class="mo-foot">
+        <view class="mo-sum">{{item.countText}} · <text class="mo-total">{{item.totalText}}</text></view>
+
+        <!-- 待接单：联系顾客 / 拒单 / 接单 三按钮同一水平线 -->
+        <view wx:if="{{item.status === 'PENDING_ACCEPT'}}" class="mo-actions">
+          <view class="act-btn ghost" data-id="{{item.id}}" data-name="{{item.customerName}}" data-phone="{{item.customerPhone}}" catchtap="onCallCustomer">联系顾客</view>
+          <view class="act-btn ghost" data-id="{{item.id}}" catchtap="onReject">拒单</view>
+          <view class="act-btn primary" data-id="{{item.id}}" catchtap="onAccept">接单</view>
+        </view>
+        <view wx:elif="{{item.status === 'PREPARING'}}" class="mo-actions">
+          <view wx:if="{{item.showReadyBtn}}" class="act-btn primary" data-id="{{item.id}}" catchtap="onReady">出餐完成</view>
+          <view wx:if="{{item.isCancelRequest}}" class="act-btn ghost" data-id="{{item.id}}" catchtap="onCardTap">处理取消申请</view>
+        </view>
+        <view wx:elif="{{item.status === 'READY'}}" class="mo-actions">
+          <view wx:if="{{item.showTipBtn}}" class="act-btn soft" data-id="{{item.id}}" catchtap="onAddTip">追加配送费</view>
+          <view wx:if="{{item.showRecallBtn}}" class="act-btn primary" data-id="{{item.id}}" catchtap="onRecall">重新呼叫骑手</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空态 -->
+  <view wx:else class="empty-card">
+    <view class="empty-ico">🧾</view>
+    <view class="empty-title">暂无该状态的订单</view>
+    <view class="empty-desc">切换上方状态卡查看其它进行中订单；新订单会按「待接单 → 制作中 → 已出餐 → 配送中」流转。</view>
+    <view class="empty-actions">
+      <view class="btn btn-soft btn-sm" data-key="pending" bindtap="onTabTap">看待接单</view>
+    </view>
+  </view>
+
+  <view class="mode-note">
+    本地演示模式：演示订单覆盖各状态；点击卡片进入详情，可取消呼叫 / 重新呼叫 / 主动退单 / 审核取消与退款，并用「演示操作」模拟骑手接单、到店、取餐与送达。制作中订单到达自动出餐时间后会自动出餐并呼叫骑手。
+  </view>
+
+  <!-- 拒单 / 追加配送费弹层 -->
+  <view wx:if="{{sheet}}" class="overlay" bindtap="onCloseSheet" catchtouchmove="noop">
+    <view class="backdrop"></view>
+    <scroll-view scroll-y class="sheet" catchtap="noop" enhanced show-scrollbar="{{false}}">
+      <view class="sheet-head">
+        <view class="sheet-title">{{sheet.title}}</view>
+        <view class="sheet-close" catchtap="onCloseSheet">✕</view>
+      </view>
+
+      <block wx:if="{{sheet.mode === 'reject'}}">
+        <view class="sheet-label">选择拒单原因</view>
+        <view class="chips">
+          <view
+            wx:for="{{sheet.reasons}}"
+            wx:key="*this"
+            class="chip {{sheet.reason === item ? 'on' : ''}}"
+            data-value="{{item}}"
+            bindtap="onSheetReasonTap"
+          >
+            {{item}}
+          </view>
+        </view>
+        <view class="sheet-hint">拒单等同取消订单并全额退款（演示环境直接标记已退款，顾客端会看到取消原因）。</view>
+      </block>
+
+      <block wx:elif="{{sheet.mode === 'tip'}}">
+        <view class="tip-info">订单 {{sheet.orderNo}} · 当前已追加 {{sheet.currentTipText}}，本单还可追加 {{sheet.remainingText}}（商家承担，从达达账户扣、不可退）</view>
+        <view class="chips tip-chips">
+          <view
+            wx:for="{{sheet.tipOptions}}"
+            wx:key="cents"
+            class="chip {{sheet.selectedCents === item.cents ? 'on' : ''}}"
+            data-cents="{{item.cents}}"
+            bindtap="onSheetTipTap"
+          >
+            {{item.label}}
+          </view>
+        </view>
+        <view class="sheet-hint">追加配送费仅在「已出餐 · 待骑手接单」时可用；不计入顾客实付，也不占用下单与发单价差上限。</view>
+      </block>
+
+      <view class="btn btn-primary sheet-submit" bindtap="onSheetSubmit">{{sheet.submitLabel}}</view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{toastText}}" class="toast">{{toastText}}</view>
+</view>

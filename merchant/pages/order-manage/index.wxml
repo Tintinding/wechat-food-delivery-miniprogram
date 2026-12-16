@@ -1,0 +1,117 @@
+<view class="page manage-page">
+  <!-- 主区切换：售后处理 / 订单归档 -->
+  <view class="seg main-seg">
+    <view
+      wx:for="{{mainTabs}}"
+      wx:key="key"
+      class="seg-item {{mainTab === item.key ? 'on' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onMainTabTap"
+    >
+      <text>{{item.label}}</text>
+      <text wx:if="{{item.key === 'aftersale' && item.badge}}" class="seg-badge">{{item.badge}}</text>
+      <text wx:else class="seg-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <!-- 售后处理 -->
+  <block wx:if="{{mainTab === 'aftersale'}}">
+    <view class="sub-tabs">
+      <view
+        wx:for="{{saleTabs}}"
+        wx:key="key"
+        class="sub-tab {{saleTab === item.key ? 'on' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onSaleTabTap"
+      >
+        <text>{{item.label}}</text>
+        <text class="sub-count">{{item.count}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{saleList.length}}" class="sale-list">
+      <view wx:for="{{saleList}}" wx:key="key" class="sale-card {{item.isPending ? 'pending' : ''}}">
+        <view class="sale-top">
+          <view class="sale-type-row">
+            <text class="sale-type">{{item.typeLabel}}</text>
+            <text class="sale-no">{{item.orderNo}}</text>
+          </view>
+          <text class="tag tag-{{item.statusTone}}">{{item.statusLabel}}</text>
+        </view>
+
+        <view class="sale-line"><text class="sale-k">顾客</text><text class="sale-v">{{item.customerName}}</text></view>
+        <view class="sale-line"><text class="sale-k">原因</text><text class="sale-v">{{item.reason}}</text></view>
+        <view wx:if="{{item.note}}" class="sale-line"><text class="sale-k">补充说明</text><text class="sale-v">{{item.note}}</text></view>
+        <view class="sale-line"><text class="sale-k">{{item.amountLabel}}</text><text class="sale-v amount">{{item.amountText}}</text></view>
+        <view class="sale-line"><text class="sale-k">{{item.timeLabel}}</text><text class="sale-v">{{item.timeText}}</text></view>
+
+        <view class="sale-foot">
+          <view class="sale-btn ghost" data-id="{{item.orderId}}" bindtap="goDetail">查看订单</view>
+          <block wx:if="{{item.isPending}}">
+            <view class="sale-btn ghost" data-id="{{item.orderId}}" data-type="{{item.type}}" bindtap="onReject">拒绝</view>
+            <view
+              class="sale-btn primary"
+              data-id="{{item.orderId}}"
+              data-type="{{item.type}}"
+              data-amount="{{item.amountText}}"
+              bindtap="onApprove"
+            >
+              {{item.type === 'cancel' ? '同意取消并退款' : '同意退款'}}
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 订单归档 -->
+  <block wx:else>
+    <view class="sub-tabs">
+      <view
+        wx:for="{{archiveTabs}}"
+        wx:key="key"
+        class="sub-tab {{archiveTab === item.key ? 'on' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onArchiveTabTap"
+      >
+        <text>{{item.label}}</text>
+        <text class="sub-count">{{item.count}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{archiveList.length}}" class="om-list">
+      <view wx:for="{{archiveList}}" wx:key="id" class="om-card" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="om-top">
+          <text class="om-no">{{item.no}}</text>
+          <text class="om-time">{{item.timeText}}</text>
+          <view class="om-tags">
+            <text class="tag tag-{{item.mainTag.tone}}">{{item.mainTag.text}}</text>
+            <text wx:for="{{item.subTags}}" wx:for-item="tg" wx:key="text" class="tag tag-{{tg.tone}}">{{tg.text}}</text>
+          </view>
+        </view>
+        <view class="om-body">
+          <image class="om-thumb" src="{{item.thumb}}" mode="aspectFit" />
+          <view class="om-main">
+            <view class="om-customer">{{item.customerName}} · {{item.countText}}</view>
+            <view class="om-items">{{item.itemSummary}}</view>
+          </view>
+          <view class="om-total">{{item.totalText}}</view>
+        </view>
+        <view wx:if="{{item.noteText}}" class="om-note">{{item.noteText}}</view>
+        <view class="om-foot">
+          <text class="om-more">查看详情 ›</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空态 -->
+  <view wx:if="{{mainTab === 'aftersale' ? !saleList.length : !archiveList.length}}" class="empty-card">
+    <view class="empty-ico">{{emptyIcon}}</view>
+    <view class="empty-title">{{emptyTitle}}</view>
+    <view class="empty-desc">{{emptyDesc}}</view>
+    <view class="back-btn btn btn-ghost btn-sm" bindtap="goBack">返回上一页</view>
+  </view>
+
+  <view wx:if="{{toastText}}" class="toast">{{toastText}}</view>
+</view>

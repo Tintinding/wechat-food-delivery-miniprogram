@@ -1,0 +1,118 @@
+.address-page {
+  padding: 20rpx 24rpx 60rpx;
+}
+
+.addr-tip {
+  padding: 8rpx 8rpx 20rpx;
+  font-size: 23rpx;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.addr-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+  padding: 28rpx 24rpx;
+  background: #ffffff;
+  border-radius: 32rpx;
+  border: 2rpx solid transparent;
+  box-shadow: 0 4rpx 20rpx rgba(30, 25, 20, 0.035);
+}
+
+.addr-card.on {
+  border-color: var(--brand-line);
+  background: #FFFAF7;
+}
+
+.addr-card.out .addr-main {
+  opacity: 0.6;
+}
+
+.addr-radio {
+  flex: none;
+  width: 36rpx;
+  height: 36rpx;
+  margin-top: 4rpx;
+  border-radius: 50%;
+  border: 3rpx solid #d9d5ce;
+  background: #ffffff;
+}
+
+.addr-card.on .addr-radio {
+  border-color: var(--brand);
+  background: var(--brand);
+  box-shadow: inset 0 0 0 8rpx #ffffff;
+}
+
+.addr-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.addr-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.addr-name {
+  font-size: 29rpx;
+  font-weight: 750;
+}
+
+.addr-phone {
+  font-size: 24rpx;
+  color: var(--muted);
+}
+
+.addr-detail {
+  margin-top: 8rpx;
+  font-size: 25rpx;
+  color: var(--soft);
+  line-height: 1.5;
+}
+
+.addr-bottom {
+  margin-top: 12rpx;
+}
+
+.addr-eta {
+  font-size: 22rpx;
+  color: #9a9fa6;
+}
+
+.addr-edit {
+  flex: none;
+  align-self: center;
+  margin-left: 8rpx;
+  padding: 14rpx 26rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid var(--brand-line);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.addr-edit-hover {
+  background: #FFE1D3;
+  opacity: 0.9;
+}
+
+.addr-actions {
+  margin-top: 12rpx;
+}
+
+.btn-add {
+  width: 100%;
+}
+
+.btn-import {
+  width: 100%;
+  margin-top: 18rpx;
+}

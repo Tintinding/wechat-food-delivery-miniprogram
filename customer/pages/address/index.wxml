@@ -1,0 +1,32 @@
+<view class="page address-page">
+  <view class="addr-tip">📍 收货地址用于估算配送距离；超出配送半径的地址不可下单。{{note}}</view>
+
+  <view wx:for="{{list}}" wx:key="id" class="addr-card {{item.outOfRange ? 'out' : ''}} {{item.selected ? 'on' : ''}}" data-id="{{item.id}}" bindtap="onSelect">
+    <view class="addr-radio"></view>
+    <view class="addr-main">
+      <view class="addr-top">
+        <text class="addr-name">{{item.name}}</text>
+        <text class="addr-phone">{{item.phoneText}}</text>
+        <text wx:if="{{item.isDefault}}" class="tag tag-brand">默认</text>
+        <text class="tag {{item.outOfRange ? 'tag-red' : 'tag-gray'}}">{{item.distText}}</text>
+      </view>
+      <view class="addr-detail">{{item.area}} · {{item.detail}}</view>
+      <view class="addr-bottom">
+        <text class="addr-eta">{{item.outOfRange ? '超过配送范围，请更换地址或调整距离' : '预计 ' + item.etaText + ' 送达'}}</text>
+      </view>
+    </view>
+    <view class="addr-edit" hover-class="addr-edit-hover" data-id="{{item.id}}" catchtap="onEdit">编辑</view>
+  </view>
+
+  <view wx:if="{{!hasAddress}}" class="empty-card">
+    <view class="empty-ico">📍</view>
+    <view class="empty-title">还没有收货地址</view>
+    <view class="empty-desc">新增一个收货地址后即可下单配送。</view>
+  </view>
+
+  <view class="addr-actions">
+    <view class="btn btn-primary btn-add" bindtap="onAdd">＋ 新增收货地址</view>
+    <view class="btn btn-ghost btn-import" bindtap="onImportWechat">微信地址导入</view>
+  </view>
+  <view class="foot-note">当前为演示环境：地址支持地图选点或手动填写模拟距离；微信地址导入在开发者工具中可能不可用。</view>
+</view>
