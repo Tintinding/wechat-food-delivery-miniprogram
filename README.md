@@ -92,6 +92,15 @@ npm test           # syncs shared code, regenerates assets, runs 120 tests
 > Local demo mode keeps data on-device in each Mini Program; the two apps are **not connected** to each other. Test accounts do not support WeChat Cloud Development, so each app ships with its own seed orders and demo controls.
 > On first import via the graphical UI, DevTools may rewrite `project.config.json` with your test AppID — that is expected; don't commit that change.
 
+## Interactive prototypes
+
+The original single-file HTML design prototypes are attached to the [v0.1.0 GitHub Release](https://github.com/Tintinding/wechat-food-delivery-miniprogram/releases/tag/v0.1.0) instead of being committed to the repository:
+
+- `customer-prototype.html` — clickable customer flow: menu, product / spec sheets, cart, checkout, addresses, orders, and cancel / refund states
+- `merchant-prototype.html` — clickable merchant flow: order desk, order detail actions, after-sale review, order management, dishes, and store settings
+
+Download either file from the release assets and open it in a desktop browser. Both are self-contained (inline CSS, JS, and illustrations; no server or build step) and use fictional demo data. They are design references only — the Mini Program source in `customer/` and `merchant/` is the source of truth.
+
 ## Commands
 
 | Command | What it does |
